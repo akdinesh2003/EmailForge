@@ -5,6 +5,8 @@
  * 
  * - sendEmail - A function that handles sending a single email.
  */
+import { config } from 'dotenv';
+config();
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
