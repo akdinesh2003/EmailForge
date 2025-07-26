@@ -186,7 +186,7 @@ export function EmailForgePage() {
       if (firstError) {
         toast({
          title: 'An error occurred',
-         description: `Failed to send some emails. First error: ${firstError}`,
+         description: `Failed to send some emails. The server said: ${firstError}`,
          variant: 'destructive',
        });
       }

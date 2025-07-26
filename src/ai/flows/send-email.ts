@@ -26,27 +26,30 @@ const sendEmailFlow = ai.defineFlow(
   async (input) => {
     const { recipient, subject, content } = input;
 
-    // IMPORTANT: You must create a .env.local file and add your email provider's
-    // credentials there. See the .env.local.example file for the required variables.
-    if (!process.env.EMAIL_HOST || !process.env.EMAIL_PORT || !process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD) {
+    const emailHost = process.env.EMAIL_HOST;
+    const emailPort = process.env.EMAIL_PORT;
+    const emailUser = process.env.EMAIL_USER;
+    const emailPassword = process.env.EMAIL_PASSWORD;
+
+    if (!emailHost || !emailPort || !emailUser || !emailPassword) {
         const errorMsg = "Email credentials are not configured. Please create a .env.local file with your email provider's details and restart the server.";
         console.error(errorMsg);
         return { success: false, error: errorMsg };
     }
     
     const transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST,
-      port: Number(process.env.EMAIL_PORT),
-      secure: process.env.EMAIL_PORT === '465', // true for 465, false for other ports
+      host: emailHost,
+      port: Number(emailPort),
+      secure: emailPort === '465', // true for 465, false for other ports
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD,
+        user: emailUser,
+        pass: emailPassword,
       },
     });
 
     try {
       await transporter.sendMail({
-        from: `EmailForge <${process.env.EMAIL_USER}>`,
+        from: `EmailForge <${emailUser}>`,
         to: recipient,
         subject: subject,
         html: content,
