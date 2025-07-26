@@ -29,7 +29,7 @@ const sendEmailFlow = ai.defineFlow(
     // IMPORTANT: You must create a .env.local file and add your email provider's
     // credentials there. See the .env.local.example file for the required variables.
     if (!process.env.EMAIL_HOST || !process.env.EMAIL_PORT || !process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD) {
-        const errorMsg = "Email credentials are not configured. Please create a .env.local file with your email provider's details.";
+        const errorMsg = "Email credentials are not configured. Please create a .env.local file with your email provider's details and restart the server.";
         console.error(errorMsg);
         return { success: false, error: errorMsg };
     }
@@ -55,8 +55,6 @@ const sendEmailFlow = ai.defineFlow(
       return { success: true };
     } catch (error: any) {
       console.error(`Failed to send email to ${recipient}:`, error);
-      // We can choose to throw the error to stop the entire batch,
-      // or just log it and continue. For this app, we'll just log it.
       return { success: false, error: error.message };
     }
   }
