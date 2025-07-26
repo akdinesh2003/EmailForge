@@ -62,6 +62,7 @@ export function EmailForgePage() {
   });
 
   const [isAIPending, startAITransition] = useTransition();
+  const [isSendPending, startSendTransition] = useTransition();
 
   const { toast } = useToast();
 
@@ -139,7 +140,7 @@ export function EmailForgePage() {
     }
   };
 
-  const handleSend = async () => {
+  const handleSend = () => {
     if (!subject) {
       toast({ title: 'Missing Subject', description: 'Please enter a subject line.', variant: 'destructive' });
       return;
@@ -158,32 +159,34 @@ export function EmailForgePage() {
     setSentCount(0);
     setShowSuccess(false);
 
-    try {
-      const totalRecipients = recipients.length;
-      for (let i = 0; i < totalRecipients; i++) {
-        await sendEmail({
-          subject,
-          content,
-          recipient: recipients[i],
-        });
-        setSendProgress(((i + 1) / totalRecipients) * 100);
-        setSentCount(i + 1);
-      }
-      
-      setTimeout(() => {
-        setIsSending(false);
-        setShowSuccess(true);
-        setTimeout(() => setShowSuccess(false), 6000);
-      }, 500);
+    startSendTransition(async () => {
+      try {
+        const totalRecipients = recipients.length;
+        for (let i = 0; i < totalRecipients; i++) {
+          await sendEmail({
+            subject,
+            content,
+            recipient: recipients[i],
+          });
+          setSendProgress(((i + 1) / totalRecipients) * 100);
+          setSentCount(i + 1);
+        }
+        
+        setTimeout(() => {
+          setIsSending(false);
+          setShowSuccess(true);
+          setTimeout(() => setShowSuccess(false), 6000);
+        }, 500);
 
-    } catch (error) {
-       toast({
-        title: 'An error occurred',
-        description: 'Failed to send emails. Please try again.',
-        variant: 'destructive',
-      });
-      setIsSending(false);
-    }
+      } catch (error) {
+         toast({
+          title: 'An error occurred',
+          description: 'Failed to send emails. Please check your credentials and try again.',
+          variant: 'destructive',
+        });
+        setIsSending(false);
+      }
+    });
   };
 
   const handleImproveWithAI = () => {
@@ -244,6 +247,8 @@ export function EmailForgePage() {
       </div>
     );
   };
+  
+  const isSendDisabled = isSending || isSendPending;
 
   return (
     <div className="space-y-10">
@@ -351,9 +356,9 @@ export function EmailForgePage() {
                  <h2 className="text-2xl font-bold">Send Your Email</h2>
                </div>
                
-               <Button size="lg" onClick={handleSend} disabled={isSending} className="px-12 py-8 text-lg font-bold bg-gradient-to-br from-indigo-500 to-purple-600 hover:opacity-90 transition-opacity shadow-lg">
-                 {isSending ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Rocket className="mr-2 h-5 w-5" />}
-                 {isSending ? 'Sending...' : `Send to ${recipients.length} Recipient(s)`}
+               <Button size="lg" onClick={handleSend} disabled={isSendDisabled} className="px-12 py-8 text-lg font-bold bg-gradient-to-br from-indigo-500 to-purple-600 hover:opacity-90 transition-opacity shadow-lg">
+                 {isSendDisabled ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Rocket className="mr-2 h-5 w-5" />}
+                 {isSendDisabled ? 'Sending...' : `Send to ${recipients.length} Recipient(s)`}
                </Button>
                
                {isSending && (
@@ -398,3 +403,5 @@ export function EmailForgePage() {
     </div>
   );
 }
+
+    

@@ -7,11 +7,11 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { SendEmailInputSchema, type SendEmailInput } from '@/ai/schemas/send-email-schema';
 import nodemailer from 'nodemailer';
 
-export async function sendEmail(input: SendEmailInput): Promise<void> {
+export async function sendEmail(input: SendEmailInput): Promise<{ success: boolean; error?: string }> {
   return sendEmailFlow(input);
 }
 
@@ -19,7 +19,10 @@ const sendEmailFlow = ai.defineFlow(
   {
     name: 'sendEmailFlow',
     inputSchema: SendEmailInputSchema,
-    outputSchema: z.void(),
+    outputSchema: z.object({
+      success: z.boolean(),
+      error: z.string().optional(),
+    }),
   },
   async (input) => {
     const { recipient, subject, content } = input;
@@ -44,11 +47,14 @@ const sendEmailFlow = ai.defineFlow(
         html: content,
       });
       console.log(`Email sent to ${recipient}`);
-    } catch (error) {
+      return { success: true };
+    } catch (error: any) {
       console.error(`Failed to send email to ${recipient}:`, error);
       // We can choose to throw the error to stop the entire batch,
       // or just log it and continue. For this app, we'll just log it.
-      // throw new Error(`Failed to send email: ${error.message}`);
+      return { success: false, error: error.message };
     }
   }
 );
+
+    
