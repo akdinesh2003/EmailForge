@@ -160,31 +160,40 @@ export function EmailForgePage() {
     setShowSuccess(false);
 
     startSendTransition(async () => {
-      try {
-        const totalRecipients = recipients.length;
-        for (let i = 0; i < totalRecipients; i++) {
-          await sendEmail({
-            subject,
-            content,
-            recipient: recipients[i],
-          });
-          setSendProgress(((i + 1) / totalRecipients) * 100);
-          setSentCount(i + 1);
+      const totalRecipients = recipients.length;
+      let successfulSends = 0;
+      let firstError: string | null = null;
+
+      for (let i = 0; i < totalRecipients; i++) {
+        const result = await sendEmail({
+          subject,
+          content,
+          recipient: recipients[i],
+        });
+
+        if (result.success) {
+          successfulSends++;
+        } else if (!firstError) {
+          firstError = result.error || 'An unknown error occurred.';
         }
         
-        setTimeout(() => {
-          setIsSending(false);
-          setShowSuccess(true);
-          setTimeout(() => setShowSuccess(false), 6000);
-        }, 500);
+        setSendProgress(((i + 1) / totalRecipients) * 100);
+        setSentCount(i + 1);
+      }
+      
+      setIsSending(false);
 
-      } catch (error) {
-         toast({
-          title: 'An error occurred',
-          description: 'Failed to send emails. Please check your credentials and try again.',
-          variant: 'destructive',
-        });
-        setIsSending(false);
+      if (firstError) {
+        toast({
+         title: 'An error occurred',
+         description: `Failed to send some emails. First error: ${firstError}`,
+         variant: 'destructive',
+       });
+      }
+
+      if (successfulSends > 0) {
+        setShowSuccess(true);
+        setTimeout(() => setShowSuccess(false), 6000);
       }
     });
   };
@@ -403,5 +412,3 @@ export function EmailForgePage() {
     </div>
   );
 }
-
-    

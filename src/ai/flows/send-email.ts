@@ -29,6 +29,12 @@ const sendEmailFlow = ai.defineFlow(
 
     // IMPORTANT: You must create a .env.local file and add your email provider's
     // credentials there. See the .env.local.example file for the required variables.
+    if (!process.env.EMAIL_HOST || !process.env.EMAIL_PORT || !process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD) {
+        const errorMsg = "Email credentials are not configured. Please create a .env.local file with your email provider's details.";
+        console.error(errorMsg);
+        return { success: false, error: errorMsg };
+    }
+    
     const transporter = nodemailer.createTransport({
       host: process.env.EMAIL_HOST,
       port: Number(process.env.EMAIL_PORT),
@@ -56,5 +62,3 @@ const sendEmailFlow = ai.defineFlow(
     }
   }
 );
-
-    
