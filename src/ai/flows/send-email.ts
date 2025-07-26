@@ -4,14 +4,12 @@
  * @fileOverview A Genkit flow for sending an email.
  * 
  * - sendEmail - A function that handles sending a single email.
- * - SendEmailInput - The input type for the sendEmail function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { SendEmailInputSchema, type SendEmailInput } from '@/ai/schemas/send-email-schema';
-
-export type { SendEmailInput };
+import nodemailer from 'nodemailer';
 
 export async function sendEmail(input: SendEmailInput): Promise<void> {
   return sendEmailFlow(input);
@@ -24,17 +22,33 @@ const sendEmailFlow = ai.defineFlow(
     outputSchema: z.void(),
   },
   async (input) => {
-    // In a real application, you would integrate with an email sending service
-    // like SendGrid, Mailgun, or AWS SES here.
-    // For this example, we'll just log the email to the console.
-    console.log('--- Sending Email ---');
-    console.log(`To: ${input.recipient}`);
-    console.log(`Subject: ${input.subject}`);
-    console.log('---');
-    console.log(input.content);
-    console.log('---------------------');
-    
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 50));
+    const { recipient, subject, content } = input;
+
+    // IMPORTANT: You must create a .env.local file and add your email provider's
+    // credentials there. See the .env.local.example file for the required variables.
+    const transporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: Number(process.env.EMAIL_PORT),
+      secure: process.env.EMAIL_PORT === '465', // true for 465, false for other ports
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASSWORD,
+      },
+    });
+
+    try {
+      await transporter.sendMail({
+        from: `EmailForge <${process.env.EMAIL_USER}>`,
+        to: recipient,
+        subject: subject,
+        html: content,
+      });
+      console.log(`Email sent to ${recipient}`);
+    } catch (error) {
+      console.error(`Failed to send email to ${recipient}:`, error);
+      // We can choose to throw the error to stop the entire batch,
+      // or just log it and continue. For this app, we'll just log it.
+      // throw new Error(`Failed to send email: ${error.message}`);
+    }
   }
 );
