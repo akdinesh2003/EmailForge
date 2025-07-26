@@ -6,6 +6,7 @@ import {
   type ImproveEmailContentInput,
   type ImproveEmailContentOutput,
 } from '@/ai/flows/improve-email-content';
+import { sendEmail } from '@/ai/flows/send-email';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -13,7 +14,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import {
   Select,
@@ -24,7 +24,6 @@ import {
 } from '@/components/ui/select';
 
 import {
-  AlertCircle,
   Mail,
   Users,
   X,
@@ -33,7 +32,6 @@ import {
   CheckCircle2,
   Trash2,
   Loader2,
-  Send,
 } from 'lucide-react';
 import { ImproveSuggestionDialog } from './improve-suggestion-dialog';
 
@@ -160,17 +158,32 @@ export function EmailForgePage() {
     setSentCount(0);
     setShowSuccess(false);
 
-    for (let i = 0; i < recipients.length; i++) {
-      await new Promise(resolve => setTimeout(resolve, 50));
-      setSendProgress(((i + 1) / recipients.length) * 100);
-      setSentCount(i + 1);
-    }
-    
-    setTimeout(() => {
+    try {
+      const totalRecipients = recipients.length;
+      for (let i = 0; i < totalRecipients; i++) {
+        await sendEmail({
+          subject,
+          content,
+          recipient: recipients[i],
+        });
+        setSendProgress(((i + 1) / totalRecipients) * 100);
+        setSentCount(i + 1);
+      }
+      
+      setTimeout(() => {
+        setIsSending(false);
+        setShowSuccess(true);
+        setTimeout(() => setShowSuccess(false), 6000);
+      }, 500);
+
+    } catch (error) {
+       toast({
+        title: 'An error occurred',
+        description: 'Failed to send emails. Please try again.',
+        variant: 'destructive',
+      });
       setIsSending(false);
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 6000);
-    }, 500);
+    }
   };
 
   const handleImproveWithAI = () => {
@@ -371,16 +384,6 @@ export function EmailForgePage() {
             </section>
           </div>
         </Card>
-      </div>
-
-      <div className="max-w-5xl mx-auto">
-        <Alert className="bg-card/80 backdrop-blur-sm border-yellow-400/20 text-yellow-400">
-          <AlertCircle className="h-4 w-4 !text-yellow-400" />
-          <AlertTitle className="!text-yellow-300">Demo Version</AlertTitle>
-          <AlertDescription className="text-yellow-400/80">
-            This is a demo interface. Emails are not actually sent. This serves to showcase the UI and AI-powered content generation features.
-          </AlertDescription>
-        </Alert>
       </div>
 
       <ImproveSuggestionDialog
