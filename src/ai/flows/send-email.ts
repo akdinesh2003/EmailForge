@@ -40,7 +40,7 @@ const sendEmailFlow = ai.defineFlow(
     const transporter = nodemailer.createTransport({
       host: emailHost,
       port: Number(emailPort),
-      secure: emailPort === '465', // true for 465, false for other ports
+      secure: Number(emailPort) === 465, // true for 465, false for other ports
       auth: {
         user: emailUser,
         pass: emailPassword,
