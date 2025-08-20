@@ -26,10 +26,9 @@ const sendEmailFlow = ai.defineFlow(
   async (input) => {
     const { recipient, subject, content } = input;
     
-    // TODO: Replace with your actual credentials for testing.
-    // For a production app, use a secret management service.
-    const emailUser = "YOUR_GMAIL_ADDRESS_HERE";
-    const emailPassword = "YOUR_APP_PASSWORD_HERE";
+    // Directly use your credentials here for testing.
+    const emailUser = "22r11a05u7@gcet.edu.in";
+    const emailPassword = "rfvl cqpz pobk gqvb";
 
     try {
       const transporter = nodemailer.createTransport({
