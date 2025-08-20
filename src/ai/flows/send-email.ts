@@ -26,9 +26,6 @@ const sendEmailFlow = ai.defineFlow(
   async (input) => {
     const { recipient, subject, content } = input;
     
-    // FORCED CONFIGURATION TO BYPASS ENVIRONMENT ISSUES
-    // The environment variable loading is failing in this specific context.
-    // We are temporarily hardcoding these values for testing.
     const emailUser = process.env.EMAIL_USER;
     const emailPassword = process.env.EMAIL_PASSWORD;
 
@@ -42,7 +39,7 @@ const sendEmailFlow = ai.defineFlow(
       const transporter = nodemailer.createTransport({
         host: "smtp.gmail.com",
         port: 465,
-        secure: true, // true for 465
+        secure: true,
         auth: {
           user: emailUser,
           pass: emailPassword,
@@ -59,7 +56,6 @@ const sendEmailFlow = ai.defineFlow(
       return { success: true };
     } catch (error: any) {
       console.error(`Failed to send email to ${recipient}:`, error);
-      // Provide a more helpful error message back to the user interface.
       const errorMsg = `Failed to send email. Please double-check your .env.local file and ensure your App Password is correct. The server said: ${error.message}`;
       return { success: false, error: errorMsg };
     }
