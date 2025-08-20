@@ -26,8 +26,10 @@ const sendEmailFlow = ai.defineFlow(
   async (input) => {
     const { recipient, subject, content } = input;
     
-    const emailUser = process.env.EMAIL_USER;
-    const emailPassword = process.env.EMAIL_PASSWORD;
+    // TODO: Replace with your actual credentials for testing.
+    // For a production app, use a secret management service.
+    const emailUser = "YOUR_GMAIL_ADDRESS_HERE";
+    const emailPassword = "YOUR_APP_PASSWORD_HERE";
 
     try {
       const transporter = nodemailer.createTransport({
@@ -50,8 +52,12 @@ const sendEmailFlow = ai.defineFlow(
       return { success: true };
     } catch (error: any) {
       console.error(`Failed to send email to ${recipient}:`, error);
-      const errorMsg = `Failed to send email. Please double-check your .env.local file and ensure your App Password is correct. The server said: ${error.message}`;
-      return { success: false, error: errorMsg };
+      // Create a more informative error message
+      let errorMessage = `Failed to send email. The mail server said: ${error.message}.`;
+      if (error.code === 'EAUTH') {
+        errorMessage += ' Please double-check your email address and App Password.';
+      }
+      return { success: false, error: errorMessage };
     }
   }
 );
