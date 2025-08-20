@@ -29,12 +29,6 @@ const sendEmailFlow = ai.defineFlow(
     const emailUser = process.env.EMAIL_USER;
     const emailPassword = process.env.EMAIL_PASSWORD;
 
-    if (!emailUser || !emailPassword) {
-      const errorMsg = 'Your .env.local file is missing or not configured correctly. Please ensure EMAIL_USER and EMAIL_PASSWORD are set.';
-      console.error(errorMsg);
-      return { success: false, error: errorMsg };
-    }
-    
     try {
       const transporter = nodemailer.createTransport({
         host: "smtp.gmail.com",
