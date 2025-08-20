@@ -9,6 +9,9 @@ import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { SendEmailInputSchema, type SendEmailInput } from '@/ai/schemas/send-email-schema';
 import nodemailer from 'nodemailer';
+import { config } from 'dotenv';
+
+config({ path: '.env.local' });
 
 export async function sendEmail(input: SendEmailInput): Promise<{ success: boolean; error?: string }> {
   return sendEmailFlow(input);
