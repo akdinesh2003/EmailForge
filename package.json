@@ -4,8 +4,8 @@
   "private": "true",
   "scripts": {
     "dev": "next dev --turbopack -p 9003",
-    "genkit:dev": "tsx --env-file=.env.local src/ai/dev.ts",
-    "genkit:watch": "tsx --watch --env-file=.env.local src/ai/dev.ts",
+    "genkit:dev": "tsx -r dotenv/config --env-file=.env.local src/ai/dev.ts",
+    "genkit:watch": "tsx -r dotenv/config --watch --env-file=.env.local src/ai/dev.ts",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
