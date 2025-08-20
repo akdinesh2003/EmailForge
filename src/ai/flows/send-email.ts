@@ -9,9 +9,6 @@ import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { SendEmailInputSchema, type SendEmailInput } from '@/ai/schemas/send-email-schema';
 import nodemailer from 'nodemailer';
-import { config } from 'dotenv';
-
-config({ path: '.env.local' });
 
 export async function sendEmail(input: SendEmailInput): Promise<{ success: boolean; error?: string }> {
   return sendEmailFlow(input);
@@ -35,7 +32,7 @@ const sendEmailFlow = ai.defineFlow(
     const emailPassword = process.env.EMAIL_PASSWORD;
 
     if (!emailHost || !emailPort || !emailUser || !emailPassword) {
-        const errorMsg = "Email credentials are not configured. Please create a .env.local file with your email provider's details and restart the server.";
+        const errorMsg = "Email credentials are not configured. Please ensure you have a correctly formatted .env.local file and have restarted your server.";
         console.error(errorMsg);
         return { success: false, error: errorMsg };
     }
