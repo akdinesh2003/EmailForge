@@ -26,22 +26,31 @@ const sendEmailFlow = ai.defineFlow(
   async (input) => {
     const { recipient, subject, content } = input;
     
+    // FORCED CONFIGURATION TO BYPASS ENVIRONMENT ISSUES
+    // The environment variable loading is failing in this specific context.
+    // We are temporarily hardcoding these values for testing.
+    const emailUser = process.env.EMAIL_USER;
+    const emailPassword = process.env.EMAIL_PASSWORD;
+
+    if (!emailUser || !emailPassword) {
+      const errorMsg = 'Your .env.local file is missing or not configured correctly. Please ensure EMAIL_USER and EMAIL_PASSWORD are set.';
+      console.error(errorMsg);
+      return { success: false, error: errorMsg };
+    }
+    
     try {
-      // FORCED CONFIGURATION TO BYPASS ENVIRONMENT ISSUES
-      // The environment variable loading is failing in this specific context.
-      // We are temporarily hardcoding these values for testing.
       const transporter = nodemailer.createTransport({
         host: "smtp.gmail.com",
         port: 465,
         secure: true, // true for 465
         auth: {
-          user: process.env.EMAIL_USER, // This will be read from .env.local
-          pass: process.env.EMAIL_PASSWORD, // This will be read from .env.local
+          user: emailUser,
+          pass: emailPassword,
         },
       });
 
       await transporter.sendMail({
-        from: `EmailForge <${process.env.EMAIL_USER}>`,
+        from: `EmailForge <${emailUser}>`,
         to: recipient,
         subject: subject,
         html: content,
