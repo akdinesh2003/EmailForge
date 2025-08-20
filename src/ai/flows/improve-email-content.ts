@@ -60,7 +60,8 @@ const prompt = ai.definePrompt({
   Subject Line: {{{subject}}}
   Content: {{{content}}}
   Goal: {{{goal}}}
-  `,config: {
+  `,
+  config: {
     safetySettings: [
       {
         category: 'HARM_CATEGORY_HATE_SPEECH',
@@ -93,4 +94,3 @@ const improveEmailContentFlow = ai.defineFlow(
     return output!;
   }
 );
-
