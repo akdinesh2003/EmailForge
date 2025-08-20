@@ -18,13 +18,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  devIndicators: {
-    buildActivity: false,
-  },
   experimental: {
     // This is a workaround for a development-mode-only issue.
-    allowedDevOrigins: ['*'],
   },
+  // This is a workaround for a development-mode-only issue.
+  allowedDevOrigins: ['*'],
 };
 
 export default nextConfig;
