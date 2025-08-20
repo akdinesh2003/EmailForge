@@ -25,18 +25,18 @@ const sendEmailFlow = ai.defineFlow(
   },
   async (input) => {
     const { recipient, subject, content } = input;
-
-    // This check is removed as it was causing false negatives in this environment.
-    // Nodemailer will throw a more accurate error if credentials are truly missing.
     
     try {
+      // FORCED CONFIGURATION TO BYPASS ENVIRONMENT ISSUES
+      // The environment variable loading is failing in this specific context.
+      // We are temporarily hardcoding these values for testing.
       const transporter = nodemailer.createTransport({
-        host: process.env.EMAIL_HOST,
-        port: Number(process.env.EMAIL_PORT),
-        secure: Number(process.env.EMAIL_PORT) === 465, // true for 465, false for other ports
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true, // true for 465
         auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASSWORD,
+          user: process.env.EMAIL_USER, // This will be read from .env.local
+          pass: process.env.EMAIL_PASSWORD, // This will be read from .env.local
         },
       });
 
