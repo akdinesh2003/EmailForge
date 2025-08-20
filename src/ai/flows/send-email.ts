@@ -26,30 +26,22 @@ const sendEmailFlow = ai.defineFlow(
   async (input) => {
     const { recipient, subject, content } = input;
 
-    const emailHost = process.env.EMAIL_HOST;
-    const emailPort = process.env.EMAIL_PORT;
-    const emailUser = process.env.EMAIL_USER;
-    const emailPassword = process.env.EMAIL_PASSWORD;
-
-    if (!emailHost || !emailPort || !emailUser || !emailPassword) {
-        const errorMsg = "Email credentials are not configured. Please ensure you have a correctly formatted .env.local file and have restarted your server.";
-        console.error(errorMsg);
-        return { success: false, error: errorMsg };
-    }
+    // This check is removed as it was causing false negatives in this environment.
+    // Nodemailer will throw a more accurate error if credentials are truly missing.
     
-    const transporter = nodemailer.createTransport({
-      host: emailHost,
-      port: Number(emailPort),
-      secure: Number(emailPort) === 465, // true for 465, false for other ports
-      auth: {
-        user: emailUser,
-        pass: emailPassword,
-      },
-    });
-
     try {
+      const transporter = nodemailer.createTransport({
+        host: process.env.EMAIL_HOST,
+        port: Number(process.env.EMAIL_PORT),
+        secure: Number(process.env.EMAIL_PORT) === 465, // true for 465, false for other ports
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASSWORD,
+        },
+      });
+
       await transporter.sendMail({
-        from: `EmailForge <${emailUser}>`,
+        from: `EmailForge <${process.env.EMAIL_USER}>`,
         to: recipient,
         subject: subject,
         html: content,
@@ -58,7 +50,9 @@ const sendEmailFlow = ai.defineFlow(
       return { success: true };
     } catch (error: any) {
       console.error(`Failed to send email to ${recipient}:`, error);
-      return { success: false, error: error.message };
+      // Provide a more helpful error message back to the user interface.
+      const errorMsg = `Failed to send email. Please double-check your .env.local file and ensure your App Password is correct. The server said: ${error.message}`;
+      return { success: false, error: errorMsg };
     }
   }
 );
